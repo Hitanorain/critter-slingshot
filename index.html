@@ -4,14 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>星果弹射团 · Critter Slingshot</title>
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
+  <a id="hallHome" href="https://hitanorain.github.io/" title="回到游戏厅" aria-label="回到游戏厅">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+    <span>游戏厅</span>
+  </a>
   <canvas id="game-canvas" aria-label="星果弹射团游戏画布"></canvas>
 
   <!-- ================= HUD ================= -->
   <header id="hud" class="hud hidden">
     <div class="hud-left">
+      <a class="pill-btn nav-link" href="https://hitanorain.github.io/" title="返回游戏厅">🎮 游戏厅</a>
+      <button id="btn-back-title" class="pill-btn" title="返回开始界面">🏠 开始</button>
       <button id="btn-home" class="pill-btn icon-btn" title="返回关卡地图">🗺️</button>
       <div class="level-pill">
         <span id="hud-level-badge" class="level-badge">第 1 关</span>
@@ -89,7 +95,10 @@
           <h2>🗺️ 探险地图</h2>
           <p class="modal-sub">三大奇幻章节 · 共 12 个物理主题关卡（可自由挑关体验）</p>
         </div>
-        <button id="btn-close-levels" class="close-btn">✕</button>
+        <div class="modal-head-actions">
+          <button id="btn-levels-title" class="ghost-btn">🏠 返回开始</button>
+          <button id="btn-close-levels" class="close-btn">✕</button>
+        </div>
       </div>
       <div id="level-chapters" class="chapters-wrap"></div>
     </div>
@@ -123,6 +132,7 @@
       </div>
 
       <div class="modal-actions">
+        <button id="btn-victory-title" class="ghost-btn">🏠 返回开始</button>
         <button id="btn-victory-replay" class="secondary-btn">🔄 再玩一次</button>
         <button id="btn-victory-levels" class="ghost-btn">🗺️ 关卡地图</button>
         <button id="btn-victory-next" class="primary-btn">下一关 ➡️</button>
@@ -137,6 +147,7 @@
       <h2>差一点点就成功啦！</h2>
       <p id="retry-hint" class="retry-tip"></p>
       <div class="modal-actions">
+        <button id="btn-retry-title" class="ghost-btn">🏠 返回开始</button>
         <button id="btn-retry-easy" class="secondary-btn">✨ 开启辅助线再试</button>
         <button id="btn-retry-again" class="primary-btn">🔄 重新挑战</button>
       </div>
@@ -172,6 +183,6 @@
   </section>
 
   <script src="./vendor/matter/matter.min.js"></script>
-  <script type="module" src="./src/main.js?v=3"></script>
+  <script type="module" src="./src/main.js?v=4"></script>
 </body>
 </html>

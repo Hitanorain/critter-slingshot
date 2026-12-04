@@ -135,6 +135,7 @@ class CritterSlingshotGame {
       enemies: document.getElementById('hud-enemies'),
       score: document.getElementById('hud-score'),
       btnHome: document.getElementById('btn-home'),
+      btnBackTitle: document.getElementById('btn-back-title'),
       btnEasy: document.getElementById('btn-easy'),
       btnScience: document.getElementById('btn-science'),
       btnOverview: document.getElementById('btn-overview'),
@@ -210,10 +211,26 @@ class CritterSlingshotGame {
     document.getElementById('btn-close-critters').addEventListener('click', () => this._closeSubModal('screenCritters'));
 
     // HUD buttons
+    this.el.btnBackTitle.addEventListener('click', () => {
+      this.sound.uiClick();
+      this.goToTitle();
+    });
     this.el.btnHome.addEventListener('click', () => {
       this.sound.uiClick();
       this._renderModalsData();
       this._openModal('screenLevels');
+    });
+    document.getElementById('btn-levels-title').addEventListener('click', () => {
+      this.sound.uiClick();
+      this.goToTitle();
+    });
+    document.getElementById('btn-victory-title').addEventListener('click', () => {
+      this.sound.uiClick();
+      this.goToTitle();
+    });
+    document.getElementById('btn-retry-title').addEventListener('click', () => {
+      this.sound.uiClick();
+      this.goToTitle();
     });
     this.el.btnEasy.addEventListener('click', () => {
       this.sound.uiClick();
@@ -343,6 +360,7 @@ class CritterSlingshotGame {
   _openModal(key) {
     this._hideAllOverlays();
     this.el[key].classList.remove('hidden');
+    document.body.classList.remove('hall-hide');
   }
 
   _closeSubModal(key) {
@@ -350,7 +368,25 @@ class CritterSlingshotGame {
     this.el[key].classList.add('hidden');
     if (this.phase === 'menu') {
       this.el.screenTitle.classList.remove('hidden');
+      document.body.classList.remove('hall-hide');
+    } else if (this.phase !== 'won' && this.phase !== 'lost') {
+      document.body.classList.add('hall-hide');
     }
+  }
+
+  goToTitle() {
+    this.phase = 'menu';
+    this.aim.active = false;
+    this.aim.trajectory = [];
+    this.camDrag.active = false;
+    this.el.hud.classList.add('hidden');
+    this.el.critterBar.classList.add('hidden');
+    this.el.hintToast.classList.add('hidden');
+    this._renderModalsData();
+    this._hideAllOverlays();
+    this.el.screenTitle.classList.remove('hidden');
+    document.body.classList.remove('hall-hide');
+    this._setOverviewCamera(false);
   }
 
   _renderModalsData() {
@@ -482,6 +518,7 @@ class CritterSlingshotGame {
     this.aim.trajectory = [];
 
     this._hideAllOverlays();
+    document.body.classList.add('hall-hide');
     this.el.hud.classList.remove('hidden');
     this.el.critterBar.classList.remove('hidden');
     this.el.hintToast.classList.add('hidden');
@@ -789,6 +826,7 @@ class CritterSlingshotGame {
     drawScienceDiagram(this.el.sciDiagram, this.level.science.diagram);
 
     this.el.btnVictoryNext.textContent = this.level.id < LEVELS.length ? '下一关 ➡️' : '🏆 从头重温';
+    document.body.classList.remove('hall-hide');
     this.el.screenVictory.classList.remove('hidden');
   }
 
@@ -796,6 +834,7 @@ class CritterSlingshotGame {
     this.phase = 'lost';
     this.sound.retry();
     this.el.retryHint.textContent = `💡 小提示：${this.level.hint}`;
+    document.body.classList.remove('hall-hide');
     this.el.screenRetry.classList.remove('hidden');
   }
 
