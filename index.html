@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星果弹射团 · Critter Slingshot</title>
+  <link rel="stylesheet" href="./style.css?v=3" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="星果弹射团游戏画布"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <button id="btn-home" class="pill-btn icon-btn" title="返回关卡地图">🗺️</button>
+      <div class="level-pill">
+        <span id="hud-level-badge" class="level-badge">第 1 关</span>
+        <span id="hud-level-name" class="level-title">抛物线的秘密</span>
+      </div>
+      <div class="stat-pill" title="剩余贪吃小云怪">
+        <span>☁️</span>
+        <strong id="hud-enemies">2</strong>
+      </div>
+      <div class="stat-pill" title="本关得分">
+        <span>⭐</span>
+        <strong id="hud-score">0</strong>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-easy" class="pill-btn toggle-btn" title="简单模式：延长辅助线并显示弹跳预测">
+        ✨ 辅助线
+      </button>
+      <button id="btn-science" class="pill-btn toggle-btn" title="科学透视：显示速度、重力与发射角度矢量">
+        🔬 科学透视
+      </button>
+      <button id="btn-overview" class="pill-btn toggle-btn" title="切换全局视野 (Tab)">🔭 全局</button>
+      <button id="btn-hint" class="pill-btn icon-btn" title="关卡提示">💡</button>
+      <button id="btn-restart" class="pill-btn icon-btn" title="重开本关 (R)">🔄</button>
+      <button id="btn-mute" class="pill-btn icon-btn" title="开关声音 (M)">🔊</button>
+    </div>
+  </header>
+
+  <!-- Active Critter Ability Strip (bottom-left during play) -->
+  <div id="critter-bar" class="critter-bar hidden">
+    <canvas id="critter-badge" class="critter-avatar" width="104" height="104"></canvas>
+    <div class="critter-meta">
+      <div class="critter-title-row">
+        <strong id="critter-name">栗子松鼠</strong>
+        <span id="critter-tag" class="critter-tag">标准抛物线</span>
+      </div>
+      <div id="critter-ability-hint" class="critter-hint">向后拉动弹弓发射，飞行中点击触发技能</div>
+    </div>
+  </div>
+
+  <!-- Gentle floating hint toast -->
+  <div id="hint-toast" class="hint-toast hidden">
+    <span class="hint-icon">💡</span>
+    <span id="hint-text"></span>
+    <button id="hint-close" class="hint-close" aria-label="关闭提示">✕</button>
+  </div>
+
+  <!-- ================= TITLE / HOME OVERLAY ================= -->
+  <section id="screen-title" class="overlay-screen">
+    <div class="storybook-card title-card">
+      <div class="title-ribbon">萌兽救星团 · 儿童物理启蒙弹射解谜</div>
+      <h1 class="game-logo">星果弹射团</h1>
+      <p class="game-sub">Critter Slingshot · 在好玩撞击中发现 12 个物理奥秘</p>
+
+      <div id="title-critter-row" class="title-critter-row"></div>
+
+      <div class="title-actions">
+        <button id="btn-play-now" class="primary-btn big-btn">🚀 开始冒险</button>
+        <button id="btn-open-levels" class="secondary-btn big-btn">🗺️ 选择关卡</button>
+      </div>
+
+      <div class="title-sub-actions">
+        <button id="btn-open-notebook" class="ghost-btn">📖 物理小发现图鉴 (<span id="notebook-count">0</span>/12)</button>
+        <button id="btn-open-critters" class="ghost-btn">🐾 萌兽能力手册</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL SELECT MODAL ================= -->
+  <section id="screen-levels" class="overlay-screen hidden">
+    <div class="storybook-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2>🗺️ 探险地图</h2>
+          <p class="modal-sub">三大奇幻章节 · 共 12 个物理主题关卡（可自由挑关体验）</p>
+        </div>
+        <button id="btn-close-levels" class="close-btn">✕</button>
+      </div>
+      <div id="level-chapters" class="chapters-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ================= VICTORY + PHYSICS DISCOVERY CARD ================= -->
+  <section id="screen-victory" class="overlay-screen hidden">
+    <div class="storybook-card victory-card">
+      <div class="victory-top">
+        <div class="victory-stars" id="victory-stars">⭐⭐⭐</div>
+        <h2 id="victory-title">闯关成功！</h2>
+        <div class="victory-score-row">
+          <span>本关得分：<strong id="victory-score">0</strong></span>
+          <span>星果收集：<strong id="victory-starfruits">0/2</strong></span>
+        </div>
+      </div>
+
+      <div class="science-card">
+        <div class="science-card-header">
+          <span class="science-pill">🔬 物理小发现</span>
+          <strong id="sci-law-name">抛物线运动</strong>
+          <span id="sci-law-en" class="science-en">Parabolic Trajectory</span>
+        </div>
+        <div class="science-card-body">
+          <canvas id="sci-diagram-canvas" width="280" height="132" class="science-diagram"></canvas>
+          <div class="science-text">
+            <p id="sci-summary"></p>
+            <p class="sci-reallife"><strong>🌍 生活中的例子：</strong><span id="sci-reallife"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-victory-replay" class="secondary-btn">🔄 再玩一次</button>
+        <button id="btn-victory-levels" class="ghost-btn">🗺️ 关卡地图</button>
+        <button id="btn-victory-next" class="primary-btn">下一关 ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RETRY MODAL ================= -->
+  <section id="screen-retry" class="overlay-screen hidden">
+    <div class="storybook-card retry-card">
+      <div class="retry-emoji">☁️✨</div>
+      <h2>差一点点就成功啦！</h2>
+      <p id="retry-hint" class="retry-tip"></p>
+      <div class="modal-actions">
+        <button id="btn-retry-easy" class="secondary-btn">✨ 开启辅助线再试</button>
+        <button id="btn-retry-again" class="primary-btn">🔄 重新挑战</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCIENCE NOTEBOOK MODAL ================= -->
+  <section id="screen-notebook" class="overlay-screen hidden">
+    <div class="storybook-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2>📖 物理小发现图鉴</h2>
+          <p class="modal-sub">每通关一个关卡，就会自动收藏一条物理规律！</p>
+        </div>
+        <button id="btn-close-notebook" class="close-btn">✕</button>
+      </div>
+      <div id="notebook-grid" class="notebook-grid"></div>
+    </div>
+  </section>
+
+  <!-- ================= CRITTER FIELD GUIDE MODAL ================= -->
+  <section id="screen-critters" class="overlay-screen hidden">
+    <div class="storybook-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2>🐾 萌兽救星团能力手册</h2>
+          <p class="modal-sub">不同小动物拥有独特的质量、弹性与空中技能，善用物理特性事半功倍！</p>
+        </div>
+        <button id="btn-close-critters" class="close-btn">✕</button>
+      </div>
+      <div id="critter-guide-grid" class="critter-guide-grid"></div>
+    </div>
+  </section>
+
+  <script src="./vendor/matter/matter.min.js"></script>
+  <script type="module" src="./src/main.js?v=3"></script>
+</body>
+</html>
