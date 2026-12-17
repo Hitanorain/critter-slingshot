@@ -222,6 +222,13 @@ export class SoundEngine {
     this._tone(349.23, 293.66, 0.25, 'triangle', 0.11, 0.16);
   }
 
+  reinforce() {
+    const notes = [440, 554.37, 659.25, 880];
+    notes.forEach((n, i) => {
+      this._tone(n, n * 1.02, 0.18, 'triangle', 0.13, i * 0.075);
+    });
+  }
+
   uiClick() {
     this._tone(580, 720, 0.06, 'sine', 0.08);
   }

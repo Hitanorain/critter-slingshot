@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>星果弹射团 · Critter Slingshot</title>
-  <link rel="stylesheet" href="./style.css?v=4" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <a id="hallHome" href="https://hitanorain.github.io/" title="回到游戏厅" aria-label="回到游戏厅">
@@ -145,11 +145,15 @@
     <div class="storybook-card retry-card">
       <div class="retry-emoji">☁️✨</div>
       <h2>差一点点就成功啦！</h2>
+      <p id="retry-remaining" class="retry-remaining"></p>
       <p id="retry-hint" class="retry-tip"></p>
+      <div class="retry-primary-action">
+        <button id="btn-retry-continue" class="primary-btn big-btn continue-btn">🐾 接着打（+2 只援军）</button>
+      </div>
       <div class="modal-actions">
+        <button id="btn-retry-easy" class="secondary-btn">✨ 开辅助线接着打</button>
+        <button id="btn-retry-again" class="secondary-btn">🔄 从头重玩</button>
         <button id="btn-retry-title" class="ghost-btn">🏠 返回开始</button>
-        <button id="btn-retry-easy" class="secondary-btn">✨ 开启辅助线再试</button>
-        <button id="btn-retry-again" class="primary-btn">🔄 重新挑战</button>
       </div>
     </div>
   </section>
@@ -183,6 +187,6 @@
   </section>
 
   <script src="./vendor/matter/matter.min.js"></script>
-  <script type="module" src="./src/main.js?v=4"></script>
+  <script type="module" src="./src/main.js?v=5"></script>
 </body>
 </html>

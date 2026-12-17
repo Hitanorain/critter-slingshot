@@ -1,4 +1,4 @@
-import { WORLD, CRITTERS, MATERIALS, SCORING } from './constants.js';
+import { WORLD, CRITTERS, MATERIALS, SCORING } from './constants.js?v=5';
 
 // Matter is loaded globally via vendor/matter/matter.min.js (or passed in for headless testing)
 function getMatter(injected) {
@@ -61,7 +61,7 @@ export class PhysicsWorld {
     this.retiredCritters = [];
     this.pendingExplosions = [];
     this.pendingRemovals = new Set();
-    this.graceFrames = 40;
+    this.graceFrames = 45;
     this.stepCount = 0;
 
     // Ground + far invisible boundaries so objects don't fall off endlessly to the left
@@ -151,7 +151,7 @@ export class PhysicsWorld {
         restitution: 0.35,
         label: 'enemy',
       });
-      const maxHp = item.variant === 'king' ? 24 : 15;
+      const maxHp = item.variant === 'king' ? 16 : 10;
       body.gameData = {
         kind: 'enemy',
         r: item.r,
@@ -363,16 +363,7 @@ export class PhysicsWorld {
     const spec = CRITTERS[critterId] || CRITTERS.squirrel;
 
     // Move previous active critters to retired list
-    for (const c of this.activeCritters) {
-      this.retiredCritters.push(c);
-    }
-    this.activeCritters = [];
-
-    // Keep retired list tidy so world never clogs up
-    while (this.retiredCritters.length > 5) {
-      const old = this.retiredCritters.shift();
-      World.remove(this.world, old);
-    }
+    this.retireActiveCritters();
 
     const body = Bodies.circle(startX, startY, spec.radius, {
       density: spec.density,
@@ -391,6 +382,7 @@ export class PhysicsWorld {
       age: 0,
       puffTimer: 0,
       slamActive: false,
+      powerDash: false,
       superBounce: false,
       isClone: false,
     };
@@ -409,8 +401,8 @@ export class PhysicsWorld {
     if (!data || data.abilityUsed) return false;
 
     const id = data.critterId;
-    // Hedgehog can puff even after landing; others are mid-air abilities (allow before or right after light tap)
-    if (id !== 'hedgehog' && data.hasCollided) return false;
+    // Hedgehog can puff even after landing; Frog can super-bounce anytime while moving; others are mid-air abilities
+    if (id !== 'hedgehog' && id !== 'frog' && data.hasCollided) return false;
 
     data.abilityUsed = true;
     const pos = lead.position;
@@ -420,20 +412,21 @@ export class PhysicsWorld {
       const speed = Math.hypot(vel.x, vel.y) || 1;
       const nx = vel.x / speed;
       const ny = vel.y / speed;
+      data.powerDash = true;
       Body.setVelocity(lead, {
-        x: vel.x + nx * 6.8,
-        y: vel.y + ny * 4.5 - 1.2,
+        x: vel.x + nx * 8.4,
+        y: vel.y + ny * 5.0 - 1.35,
       });
       this.cb.onAbility?.('squirrel', pos.x, pos.y);
       return true;
     }
 
     if (id === 'frog') {
-      lead.restitution = 1.04;
+      lead.restitution = 1.06;
       data.superBounce = true;
       Body.setVelocity(lead, {
-        x: vel.x * 1.15,
-        y: vel.y + 3.5,
+        x: vel.x * 1.18,
+        y: vel.y + 3.2,
       });
       this.cb.onAbility?.('frog', pos.x, pos.y);
       return true;
@@ -443,7 +436,7 @@ export class PhysicsWorld {
       data.slamActive = true;
       Body.setVelocity(lead, {
         x: vel.x * 0.18,
-        y: Math.max(vel.y + 13, 18.5),
+        y: Math.max(vel.y + 14, 19.5),
       });
       this.cb.onAbility?.('bear', pos.x, pos.y);
       return true;
@@ -451,9 +444,9 @@ export class PhysicsWorld {
 
     if (id === 'hummingbird') {
       const baseAngle = Math.atan2(vel.y, vel.x);
-      const baseSpeed = Math.max(Math.hypot(vel.x, vel.y) * 1.12, 11);
+      const baseSpeed = Math.max(Math.hypot(vel.x, vel.y) * 1.18, 12.2);
       const spec = CRITTERS.hummingbird;
-      const offsets = [-0.24, 0.24];
+      const offsets = [-0.18, 0.18];
 
       // Slight forward boost for center bird too
       Body.setVelocity(lead, {
@@ -465,8 +458,8 @@ export class PhysicsWorld {
         const ang = baseAngle + dAng;
         const clone = Bodies.circle(
           pos.x + Math.cos(ang) * 8,
-          pos.y + Math.sin(ang) * 20,
-          spec.radius * 0.92,
+          pos.y + Math.sin(ang) * 18,
+          spec.radius * 0.96,
           {
             density: spec.density,
             restitution: spec.restitution,
@@ -478,13 +471,14 @@ export class PhysicsWorld {
         clone.gameData = {
           kind: 'critter',
           critterId: 'hummingbird',
-          r: spec.radius * 0.92,
+          r: spec.radius * 0.96,
           abilityUsed: true,
           hasCollided: false,
           trail: [],
           age: 0,
           puffTimer: 0,
           slamActive: false,
+          powerDash: false,
           superBounce: false,
           isClone: true,
         };
@@ -501,7 +495,7 @@ export class PhysicsWorld {
 
     if (id === 'hedgehog') {
       data.puffTimer = 1.0;
-      this.triggerShockwave(pos.x, pos.y, 205, 0.088, 36, 'hedgehog');
+      this.triggerShockwave(pos.x, pos.y, 255, 0.112, 54, 'hedgehog');
       this.cb.onAbility?.('hedgehog', pos.x, pos.y);
       return true;
     }
@@ -534,13 +528,13 @@ export class PhysicsWorld {
         y: body.velocity.y + (ny - 0.35) * impulse * 5.2,
       });
 
-      const dmg = maxDamage * (0.35 + 0.65 * falloff);
+      const dmg = maxDamage * (0.4 + 0.6 * falloff);
       if (body.gameData?.kind === 'block') {
         this._damageBlock(body, dmg);
       } else if (body.gameData?.kind === 'enemy') {
-        this._damageEnemy(body, dmg * 1.15);
+        this._damageEnemy(body, dmg * 1.35);
       } else if (body.gameData?.kind === 'puffberry' && dist > 5) {
-        this._damagePuffberry(body, dmg * 1.5);
+        this._damagePuffberry(body, dmg * 1.65);
       }
     }
 
@@ -561,22 +555,33 @@ export class PhysicsWorld {
       const rvy = a.velocity.y - b.velocity.y;
       const relSpeed = Math.hypot(rvx, rvy);
 
-      // Mark critter as having collided + Bear slam shockwave
+      // Mark critter as having collided + Bear slam / Squirrel dash shockwaves
       for (const [self, other] of [[a, b], [b, a]]) {
         if (self.gameData?.kind === 'critter') {
-          if (!self.gameData.hasCollided && other.gameData?.kind !== 'critter') {
+          if (!self.gameData.hasCollided && other.gameData?.kind !== 'critter' && relSpeed > 1.0) {
             self.gameData.hasCollided = true;
             if (self.gameData.slamActive) {
               self.gameData.slamActive = false;
               this.pendingExplosions.push({
                 x: self.position.x,
                 y: self.position.y,
-                radius: 135,
-                force: 0.055,
-                dmg: 28,
+                radius: 185,
+                force: 0.075,
+                dmg: 48,
                 source: 'slam',
               });
             }
+          }
+          if (self.gameData.powerDash && other.gameData?.kind !== 'critter' && relSpeed > 2.0) {
+            self.gameData.powerDash = false;
+            this.pendingExplosions.push({
+              x: self.position.x,
+              y: self.position.y,
+              radius: 112,
+              force: 0.042,
+              dmg: 22,
+              source: 'dash',
+            });
           }
         }
       }
@@ -591,7 +596,7 @@ export class PhysicsWorld {
         continue;
       }
 
-      if (relSpeed < 2.1) continue;
+      if (relSpeed < 1.75) continue;
 
       // Play velocity-scaled impact sound (rate limited)
       if (relSpeed > 3.2 && this.stepCount - this.lastImpactSoundFrame > 3) {
@@ -649,16 +654,20 @@ export class PhysicsWorld {
     // Mass multiplier: heavier strikers hit harder; static ground/walls act as heavy immovable surfaces
     const strikerMass = striker.isStatic ? 12 : Math.min(striker.mass, 30);
     const massFactor = Math.sqrt(strikerMass / 4.5);
-    let dmg = (relSpeed - 1.9) * 2.55 * massFactor;
+    let dmg = (relSpeed - 1.5) * 3.55 * massFactor;
 
-    // Physics material affinities!
+    // Physics material affinities & kid-friendly boosted attack power!
     if (sd?.kind === 'critter') {
-      if (sd.critterId === 'hummingbird' && td.material === 'ice') dmg *= 2.4;
-      if (sd.critterId === 'bear' && (td.material === 'stone' || td.material === 'wood')) dmg *= 1.85;
-      if (sd.critterId === 'frog' && td.material === 'ice') dmg *= 1.35;
+      dmg *= 1.28;
+      if (sd.powerDash) dmg *= 1.35;
+      if (sd.superBounce) dmg *= 1.35;
+      if (sd.critterId === 'hummingbird' && td.material === 'ice') dmg *= 2.6;
+      if (sd.critterId === 'hummingbird' && td.material === 'wood') dmg *= 1.35;
+      if (sd.critterId === 'bear' && (td.material === 'stone' || td.material === 'wood')) dmg *= 2.15;
+      if (sd.critterId === 'frog' && td.material === 'ice') dmg *= 1.5;
     }
     if (sd?.kind === 'boulder' || sd?.kind === 'pendulum') {
-      dmg *= 1.75;
+      dmg *= 2.1;
     }
 
     if (dmg <= 0.5) return;
@@ -666,9 +675,9 @@ export class PhysicsWorld {
     if (td.kind === 'block') {
       this._damageBlock(target, dmg);
     } else if (td.kind === 'enemy') {
-      this._damageEnemy(target, dmg * 1.15);
+      this._damageEnemy(target, dmg * 1.45);
     } else if (td.kind === 'puffberry') {
-      this._damagePuffberry(target, dmg * 1.4);
+      this._damagePuffberry(target, dmg * 1.6);
     }
   }
 
@@ -711,9 +720,9 @@ export class PhysicsWorld {
       this.pendingExplosions.push({
         x: body.position.x,
         y: body.position.y,
-        radius: 215,
-        force: 0.095,
-        dmg: 46,
+        radius: 255,
+        force: 0.115,
+        dmg: 60,
         source: 'puffberry',
       });
       this.cb.onScore?.(MATERIALS.puffberry.score, body.position.x, body.position.y);
@@ -797,13 +806,25 @@ export class PhysicsWorld {
       for (const body of collectors) {
         const br = body.gameData?.r || Math.min(body.gameData?.w || 20, body.gameData?.h || 20) * 0.5;
         const dist = Math.hypot(body.position.x - sf.x, body.position.y - sf.y);
-        if (dist < sf.r + br + 8) {
+        if (dist < sf.r + br + 16) {
           sf.collected = true;
           this.cb.onStarfruit?.(sf.x, sf.y);
           this.cb.onScore?.(SCORING.starfruit, sf.x, sf.y);
           break;
         }
       }
+    }
+  }
+
+  retireActiveCritters() {
+    const { World } = this.Matter;
+    for (const c of this.activeCritters) {
+      this.retiredCritters.push(c);
+    }
+    this.activeCritters = [];
+    while (this.retiredCritters.length > 5) {
+      const old = this.retiredCritters.shift();
+      World.remove(this.world, old);
     }
   }
 
@@ -817,8 +838,9 @@ export class PhysicsWorld {
     for (const c of this.activeCritters) {
       const speed = Math.hypot(c.velocity.x, c.velocity.y);
       const outOfBounds = c.position.x > WORLD.width + 60 || c.position.x < -80 || c.position.y > WORLD.height + 60;
-      if (!outOfBounds && (speed > 0.55 || c.gameData.age < 38)) {
-        // Give Hedgehog extra brief moment if player hasn't used puff yet and it's still rolling
+      const waitingForHedgehogPuff =
+        c.gameData.critterId === 'hedgehog' && !c.gameData.abilityUsed && c.gameData.age < 135;
+      if (!outOfBounds && (speed > 0.55 || c.gameData.age < 38 || waitingForHedgehogPuff)) {
         allActiveDone = false;
       }
       // Hard timeout per shot so nobody ever gets stuck waiting!

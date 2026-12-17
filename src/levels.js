@@ -1,4 +1,4 @@
-import { WORLD } from './constants.js';
+import { WORLD } from './constants.js?v=5';
 
 const G = WORLD.groundY; // 660
 
@@ -111,7 +111,7 @@ export const LEVELS = [
     chapter: 0,
     name: '抛物线的秘密',
     subtitle: '第一课 · 拉满弹弓感受弧线飞行',
-    critters: ['squirrel', 'squirrel', 'squirrel'],
+    critters: ['squirrel', 'squirrel', 'squirrel', 'squirrel'],
     starThresholds: [1400, 2600, 3600],
     hint: '向后拉动弹弓，观察虚线弧线！瞄准木屋中间或轻轻高抛，顺便接住空中的发光星果。',
     science: {
@@ -142,7 +142,7 @@ export const LEVELS = [
     chapter: 0,
     name: '重心与倾倒',
     subtitle: '第二课 · 击中底柱让高塔自己倒下',
-    critters: ['squirrel', 'squirrel', 'squirrel'],
+    critters: ['squirrel', 'squirrel', 'squirrel', 'bear'],
     starThresholds: [1800, 3100, 4100],
     hint: '不必一根根砸碎木头！试着平射撞歪高塔最左下的木柱，看看整座高塔会发生什么。',
     science: {
@@ -181,7 +181,7 @@ export const LEVELS = [
     chapter: 0,
     name: '多米诺连锁',
     subtitle: '第三课 · 轻轻一推引发连续撞击',
-    critters: ['squirrel', 'squirrel', 'frog'],
+    critters: ['squirrel', 'squirrel', 'frog', 'squirrel'],
     starThresholds: [2000, 3300, 4300],
     hint: '轻轻打倒石台最左边的第一块高木板，让多米诺骨牌把右边的橡果大滚石推下斜坡！',
     science: {
@@ -226,7 +226,7 @@ export const LEVELS = [
     chapter: 0,
     name: '弹跳反射角',
     subtitle: '第四课 · 借力跳跳菇拐弯进攻',
-    critters: ['frog', 'frog', 'frog'],
+    critters: ['frog', 'frog', 'frog', 'frog'],
     starThresholds: [2000, 3200, 4300],
     hint: '石屋顶很结实，正面高抛打不穿！试试把「弹弹蛙」射向地上的粉色跳跳菇，或者撞向右侧斜墙反弹进屋！',
     science: {
@@ -269,7 +269,7 @@ export const LEVELS = [
     chapter: 1,
     name: '重装动量',
     subtitle: '第五课 · 胖墩熊的千斤坠重击',
-    critters: ['bear', 'bear', 'squirrel'],
+    critters: ['bear', 'bear', 'bear', 'squirrel'],
     starThresholds: [2200, 3500, 4600],
     hint: '把「胖墩熊」高抛到石屋正上方，在空中点击屏幕触发「千斤坠」，用大质量把石顶直接砸塌！',
     science: {
@@ -309,7 +309,7 @@ export const LEVELS = [
     chapter: 1,
     name: '冰晶分身阵',
     subtitle: '第六课 · 三路散射突破冰屋',
-    critters: ['hummingbird', 'hummingbird', 'hummingbird'],
+    critters: ['hummingbird', 'hummingbird', 'hummingbird', 'hummingbird'],
     starThresholds: [2200, 3600, 4700],
     hint: '发射「分裂蜂鸟」，飞到半途点击屏幕一分为三！冰晶很怕蜂鸟的清脆撞击，一发就能同时击中多层温室！',
     science: {
@@ -359,7 +359,7 @@ export const LEVELS = [
     chapter: 1,
     name: '跷跷板杠杆',
     subtitle: '第七课 · 砸下左端把巨石撬飞',
-    critters: ['bear', 'bear', 'squirrel'],
+    critters: ['bear', 'bear', 'squirrel', 'hedgehog'],
     starThresholds: [2200, 3500, 4500],
     hint: '石墙挡住了城堡！用「胖墩熊」砸向跷跷板最左端（离支点越远越省力），把右端的橡果巨石高高抛过石墙！',
     science: {
@@ -403,7 +403,7 @@ export const LEVELS = [
     chapter: 1,
     name: '冰滑梯与摩擦力',
     subtitle: '第八课 · 打碎挡块释放极速滚石',
-    critters: ['squirrel', 'hummingbird', 'frog'],
+    critters: ['squirrel', 'hummingbird', 'frog', 'hedgehog'],
     starThresholds: [2200, 3600, 4700],
     hint: '看高台上的蓝色超滑冰坡！击碎卡在滚石前面的那块小冰块，摩擦力极小的冰坡会让滚石一路加速冲进下方的石洞！',
     science: {
@@ -449,7 +449,7 @@ export const LEVELS = [
     chapter: 2,
     name: '空中大钟摆',
     subtitle: '第九课 · 推动巨型橡果摆锤横扫堡垒',
-    critters: ['squirrel', 'bear', 'hummingbird'],
+    critters: ['squirrel', 'bear', 'hummingbird', 'hedgehog'],
     starThresholds: [2300, 3600, 4800],
     hint: '发射小动物撞击空中悬挂的巨型橡果摆锤！摆锤荡起来后，会在最低点带着超强动能横扫右侧的整座木石塔！',
     science: {
@@ -494,7 +494,7 @@ export const LEVELS = [
     chapter: 2,
     name: '气浪爆破屋',
     subtitle: '第十课 · 刺猬从屋子内部释放 360° 柔风',
-    critters: ['hedgehog', 'hedgehog', 'squirrel'],
+    critters: ['hedgehog', 'hedgehog', 'hedgehog', 'squirrel'],
     starThresholds: [2300, 3700, 4800],
     hint: '石屋左右很坚固，但屋顶留了一道天窗！把「泡泡刺猬」轻轻抛进天窗落到屋子中央，再点击触发气球膨胀波！',
     science: {
@@ -536,7 +536,7 @@ export const LEVELS = [
     chapter: 2,
     name: '蒲公英连锁机关',
     subtitle: '第十一课 · 找准发光泡泡果引发全场共振',
-    critters: ['frog', 'hummingbird', 'hedgehog', 'squirrel'],
+    critters: ['frog', 'hummingbird', 'hedgehog', 'bear', 'squirrel'],
     starThresholds: [2500, 3900, 5200],
     hint: '注意石桥上下闪闪发亮的黄色「蒲公英泡泡果」！只要轻轻撞破其中一颗，冲击波就会接连引爆另一颗，掀翻整座天空桥！',
     science: {
@@ -586,7 +586,7 @@ export const LEVELS = [
     chapter: 2,
     name: '星果大城堡',
     subtitle: '第十二课 · 全明星物理探险终章',
-    critters: ['hummingbird', 'bear', 'hedgehog', 'frog', 'squirrel'],
+    critters: ['hummingbird', 'bear', 'hedgehog', 'frog', 'bear', 'squirrel'],
     starThresholds: [3000, 4600, 6200],
     hint: '全明星出动！你可以用蜂鸟清开前排冰盾，用胖墩熊砸跷跷板或撞动摆锤，再用刺猬钻进主塔中央引爆蒲公英果——解法不止一种哦！',
     science: {

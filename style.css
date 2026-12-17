@@ -643,13 +643,20 @@ body.hall-hide #hallHome {
 
 /* ==================== RETRY CARD ==================== */
 .retry-card {
-  width: min(440px, 92vw);
+  width: min(460px, 92vw);
   text-align: center;
 }
 
 .retry-emoji {
   font-size: 44px;
   margin-bottom: 6px;
+}
+
+.retry-remaining {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #b85614;
 }
 
 .retry-tip {
@@ -659,7 +666,22 @@ body.hall-hide #hallHome {
   padding: 12px 14px;
   font-size: 14px;
   line-height: 1.55;
-  margin: 12px 0 20px;
+  margin: 12px 0 18px;
+}
+
+.retry-primary-action {
+  margin-bottom: 12px;
+}
+
+.continue-btn {
+  width: 100%;
+  background: linear-gradient(180deg, #5ed168, #38a845);
+  border-color: #267a30;
+  box-shadow: 0 5px 0 #267a30, 0 8px 18px rgba(56, 168, 69, 0.34);
+}
+
+.continue-btn:active {
+  box-shadow: 0 2px 0 #267a30;
 }
 
 /* ==================== NOTEBOOK & CRITTER GUIDE ==================== */

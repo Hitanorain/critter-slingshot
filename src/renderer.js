@@ -1,5 +1,5 @@
-import { WORLD, CHAPTERS, CRITTERS, MATERIALS } from './constants.js';
-import { drawDetailedCritter, drawDetailedCloudImp } from './critters.js?v=3';
+import { WORLD, CHAPTERS, CRITTERS, MATERIALS } from './constants.js?v=5';
+import { drawDetailedCritter, drawDetailedCloudImp } from './critters.js?v=5';
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const rr = Math.min(r, w / 2, h / 2);
@@ -440,17 +440,19 @@ export class StorybookRenderer {
 
   _drawWaitingQueue(ctx, queue, phase) {
     if (!queue || queue.length === 0) return;
-    const baseX = WORLD.slingshotX - 72;
+    const baseX = WORLD.slingshotX - 58;
+    const spacing = queue.length > 4 ? 32 : 42;
+    const scale = queue.length > 4 ? 0.8 : 0.84;
     for (let i = 0; i < queue.length; i++) {
       const id = queue[i];
       const spec = CRITTERS[id] || CRITTERS.squirrel;
-      const qx = baseX - i * 48;
+      const qx = baseX - i * spacing;
       // Playful idle hop!
       const hopPhase = this.time * 4 + i * 1.7;
       const hop = Math.max(0, Math.sin(hopPhase)) > 0.82 ? Math.sin((hopPhase % Math.PI)) * 10 : 0;
-      const qy = WORLD.groundY - spec.radius - hop;
+      const qy = WORLD.groundY - spec.radius * scale - hop;
       this.drawCritter(ctx, id, qx, qy, {
-        scale: 0.88,
+        scale,
         mood: phase === 'won' ? 'happy' : 'idle',
         time: this.time + i,
       });
@@ -1067,7 +1069,15 @@ export class StorybookRenderer {
         scale: (d.isClone ? 0.9 : 1) * puffBoost * bounceBoost,
         mood: d.slamActive ? 'slam' : d.hasCollided ? 'dizzy' : 'fly',
         time: this.time,
-        aura: d.slamActive ? '#ff944d' : d.superBounce ? '#70f570' : d.puffTimer > 0 ? '#d8a6ff' : null,
+        aura: d.slamActive
+          ? '#ff944d'
+          : d.powerDash
+            ? '#ffb74d'
+            : d.superBounce
+              ? '#70f570'
+              : d.puffTimer > 0
+                ? '#d8a6ff'
+                : null,
       });
     }
   }

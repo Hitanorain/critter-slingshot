@@ -2,7 +2,7 @@
 // Renders all 5 critters + Cloud Imps with layered gradients, specular rim lighting,
 // glossy multi-layered eyes (iris + pupil + dual catchlights + eyelids), and expressive faces.
 
-import { CRITTERS } from './constants.js';
+import { CRITTERS } from './constants.js?v=5';
 
 function drawGlossyEye(ctx, x, y, rx, ry, opts = {}) {
   const {

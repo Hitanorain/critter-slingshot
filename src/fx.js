@@ -165,11 +165,18 @@ export class FxManager {
   }
 
   spawnExplosion(x, y, radius, source = 'puffberry') {
-    const ringColor = source === 'hedgehog' ? '#d49eff' : source === 'slam' ? '#ffb366' : '#ffe066';
+    const ringColor =
+      source === 'hedgehog'
+        ? '#d49eff'
+        : source === 'slam'
+          ? '#ffb366'
+          : source === 'dash'
+            ? '#ffbe55'
+            : '#ffe066';
     this.rings.push({ x, y, r: 16, maxR: radius * 0.95, color: ringColor, life: 0.52, maxLife: 0.52, width: 8 });
     this.rings.push({ x, y, r: 8, maxR: radius * 0.65, color: '#ffffff', life: 0.38, maxLife: 0.38, width: 4 });
 
-    const count = source === 'slam' ? 16 : 26;
+    const count = source === 'dash' ? 12 : source === 'slam' ? 18 : 26;
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.2;
       const spd = 2.8 + Math.random() * 6.8;
@@ -186,9 +193,33 @@ export class FxManager {
         gravity: source === 'puffberry' ? -0.04 : 0.06,
       });
     }
-    const word = source === 'hedgehog' ? 'PUFF!' : source === 'slam' ? 'THUMP!' : 'POP!';
+    const word = source === 'hedgehog' ? 'PUFF!' : source === 'slam' ? 'THUMP!' : source === 'dash' ? 'POW!' : 'POP!';
     this.spawnComicWord(x, y - 34, word, ringColor);
-    this.addShake(source === 'slam' ? 9 : 11);
+    this.addShake(source === 'dash' ? 5 : source === 'slam' ? 9 : 11);
+  }
+
+  spawnReinforcements(x, y, count = 2) {
+    this.rings.push({ x, y, r: 14, maxR: 92, color: '#6ee7b7', life: 0.5, maxLife: 0.5, width: 6 });
+    const colors = ['#ffe45e', '#7dd3fc', '#fda4af', '#86efac'];
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const spd = 2.0 + Math.random() * 3.8;
+      this.particles.push({
+        kind: 'star',
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.8,
+        rot: Math.random() * Math.PI,
+        vrot: 0.18,
+        size: 6 + Math.random() * 5,
+        color: colors[i % colors.length],
+        life: 0.85,
+        maxLife: 0.85,
+        gravity: 0.05,
+      });
+    }
+    this.spawnComicWord(x, y - 42, `援军来啦 +${count}!`, '#22c55e');
   }
 
   spawnAbility(critterId, x, y) {

@@ -1,9 +1,9 @@
-import { WORLD, CHAPTERS, CRITTERS, SCORING } from './constants.js';
-import { LEVELS, getLevelById } from './levels.js';
-import { PhysicsWorld } from './physics.js';
-import { StorybookRenderer, drawScienceDiagram } from './renderer.js?v=3';
-import { FxManager } from './fx.js';
-import { SoundEngine } from './audio.js';
+import { WORLD, CHAPTERS, CRITTERS, SCORING } from './constants.js?v=5';
+import { LEVELS, getLevelById } from './levels.js?v=5';
+import { PhysicsWorld } from './physics.js?v=5';
+import { StorybookRenderer, drawScienceDiagram } from './renderer.js?v=5';
+import { FxManager } from './fx.js?v=5';
+import { SoundEngine } from './audio.js?v=5';
 
 const STORAGE_KEY = 'critter_slingshot_save_v1';
 
@@ -14,7 +14,7 @@ function loadProgress() {
   } catch {
     // ignore storage errors
   }
-  return { stars: {}, scores: {}, easyMode: false, scienceMode: false };
+  return { stars: {}, scores: {}, easyMode: true, easyDefaultV2: true, scienceMode: false };
 }
 
 function saveProgress(data) {
@@ -32,6 +32,11 @@ class CritterSlingshotGame {
     this.fx = new FxManager();
     this.sound = new SoundEngine();
     this.progress = loadProgress();
+    if (!this.progress.easyDefaultV2) {
+      this.progress.easyMode = true;
+      this.progress.easyDefaultV2 = true;
+      saveProgress(this.progress);
+    }
 
     this.easyMode = Boolean(this.progress.easyMode);
     this.scienceMode = Boolean(this.progress.scienceMode);
@@ -39,6 +44,7 @@ class CritterSlingshotGame {
 
     this.level = LEVELS[0];
     this.score = 0;
+    this.continueCount = 0;
     this.queue = [];
     this.currentCritter = null;
     this.phase = 'menu'; // 'menu' | 'intro' | 'ready' | 'aiming' | 'flying' | 'settling' | 'won' | 'lost'
@@ -174,7 +180,10 @@ class CritterSlingshotGame {
       sciSummary: document.getElementById('sci-summary'),
       sciReallife: document.getElementById('sci-reallife'),
       btnVictoryNext: document.getElementById('btn-victory-next'),
+      retryRemaining: document.getElementById('retry-remaining'),
       retryHint: document.getElementById('retry-hint'),
+      btnRetryContinue: document.getElementById('btn-retry-continue'),
+      btnRetryEasy: document.getElementById('btn-retry-easy'),
     };
   }
 
@@ -288,17 +297,17 @@ class CritterSlingshotGame {
     });
 
     // Retry buttons
+    this.el.btnRetryContinue.addEventListener('click', () => {
+      this.sound.unlock();
+      this.continueLevel(false);
+    });
     document.getElementById('btn-retry-again').addEventListener('click', () => {
       this.sound.uiClick();
       this.startLevel(this.level.id);
     });
-    document.getElementById('btn-retry-easy').addEventListener('click', () => {
-      this.sound.uiClick();
-      this.easyMode = true;
-      this.progress.easyMode = true;
-      saveProgress(this.progress);
-      this._syncToggleButtons();
-      this.startLevel(this.level.id);
+    this.el.btnRetryEasy.addEventListener('click', () => {
+      this.sound.unlock();
+      this.continueLevel(true);
     });
 
     // Pointer events on canvas
@@ -506,6 +515,7 @@ class CritterSlingshotGame {
     this.fx.reset();
 
     this.score = 0;
+    this.continueCount = 0;
     this.queue = [...this.level.critters];
     this.currentCritter = this.queue.shift() || null;
     this.phase = 'intro';
@@ -620,7 +630,7 @@ class CritterSlingshotGame {
     // Check generous slingshot grab zone when ready
     if (this.phase === 'ready' && this.currentCritter) {
       const dist = Math.hypot(wpos.x - WORLD.slingshotX, wpos.y - WORLD.slingshotY);
-      if (dist < 118) {
+      if (dist < 136) {
         this.aim.active = true;
         this.aim.pointerId = e.pointerId;
         this.phase = 'aiming';
@@ -797,9 +807,9 @@ class CritterSlingshotGame {
     this.phase = 'won';
     this.sound.victory();
 
-    // Award bonus points for unused critters!
+    // Award bonus points for unused critters (on clean clears without reinforcements)!
     const unused = this.queue.length + (this.currentCritter ? 1 : 0);
-    if (unused > 0) {
+    if (unused > 0 && this.continueCount === 0) {
       this.score += unused * SCORING.unusedCritter;
       this._updateHud();
     }
@@ -830,10 +840,64 @@ class CritterSlingshotGame {
     this.el.screenVictory.classList.remove('hidden');
   }
 
+  _pickReinforcements() {
+    const id = this.level.id;
+    if (this.continueCount === 0) {
+      return this.level.critters.slice(0, 2);
+    }
+    if (id === 4 || id === 8) {
+      return ['frog', 'hedgehog'];
+    }
+    if (id === 6) {
+      return ['hummingbird', 'hedgehog'];
+    }
+    return this.continueCount % 2 === 1 ? ['bear', 'hedgehog'] : ['hummingbird', 'frog'];
+  }
+
+  continueLevel(enableEasy = false) {
+    if (this.phase !== 'lost') return;
+    if (enableEasy) {
+      this.easyMode = true;
+      this.progress.easyMode = true;
+      saveProgress(this.progress);
+      this._syncToggleButtons();
+    }
+
+    const reinforcements = this._pickReinforcements();
+    this.continueCount++;
+    this.physics.retireActiveCritters();
+
+    this.queue = [...reinforcements];
+    this.currentCritter = this.queue.shift() || null;
+    this.phase = 'ready';
+    this.settleFrames = 0;
+    this.resultTimer = 0;
+    this.overviewMode = false;
+    this.camDrag.userPanned = false;
+    this.aim.active = false;
+    this.aim.trajectory = [];
+
+    this._hideAllOverlays();
+    document.body.classList.add('hall-hide');
+    this._syncToggleButtons();
+    this._focusSlingshot();
+    this._updateHud();
+    this._updateCritterBar();
+
+    this.sound.reinforce();
+    this.fx.spawnReinforcements(WORLD.slingshotX, WORLD.slingshotY - 12, reinforcements.length);
+  }
+
   _triggerRetry() {
     this.phase = 'lost';
     this.sound.retry();
+    const remain = this.physics.getRemainingEnemyCount();
+    const nextPair = this._pickReinforcements();
+    const badges = nextPair.map((cid) => CRITTERS[cid]?.badge || '🐾').join('');
+    this.el.retryRemaining.textContent = `还剩 ${remain} 只贪吃小云怪，继续派萌兽增援就能通关啦！`;
     this.el.retryHint.textContent = `💡 小提示：${this.level.hint}`;
+    this.el.btnRetryContinue.textContent = `🐾 接着打（派 ${badges} +2 援军）`;
+    this.el.btnRetryEasy.classList.toggle('hidden', this.easyMode);
     document.body.classList.remove('hall-hide');
     this.el.screenRetry.classList.remove('hidden');
   }

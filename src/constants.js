@@ -8,7 +8,7 @@ export const WORLD = {
   slingshotY: 538, // fork pouch center
   maxPull: 122,
   minPull: 18,
-  launchSpeedScale: 0.168, // px per 60Hz physics step
+  launchSpeedScale: 0.175, // px per 60Hz physics step
   gravityY: 0.90,          // Matter.js gravity.y (with default gravity.scale = 0.001)
   fixedDt: 1000 / 60,
   subSteps: 1,
@@ -95,9 +95,9 @@ export const CRITTERS = {
     color: '#d97b38',
     bellyColor: '#fce5c8',
     abilityName: '橡果小冲刺',
-    abilityHint: '飞行中点击：轻盈向前加速一段',
+    abilityHint: '飞行中点击：向前猛冲并撞出小气浪',
     physicsTag: '标准抛物线 · 速度与角度',
-    description: '身手均衡的森林小队长！飞在空中时点一下，可以小幅向前冲刺，很适合感受抛物线与角度的关系。',
+    description: '身手均衡的森林小队长！飞在空中时点一下，可以向前冲刺并撞出小冲击波，很适合感受抛物线与角度的关系。',
   },
   frog: {
     id: 'frog',
@@ -177,7 +177,7 @@ export const MATERIALS = {
   wood: {
     id: 'wood',
     label: '木块',
-    hp: 34,
+    hp: 24,
     density: 0.0020,
     friction: 0.58,
     frictionStatic: 0.72,
@@ -190,7 +190,7 @@ export const MATERIALS = {
   ice: {
     id: 'ice',
     label: '冰晶',
-    hp: 18,
+    hp: 12,
     density: 0.0014,
     friction: 0.04,
     frictionStatic: 0.06,
@@ -203,7 +203,7 @@ export const MATERIALS = {
   stone: {
     id: 'stone',
     label: '石块',
-    hp: 82,
+    hp: 52,
     density: 0.0048,
     friction: 0.75,
     frictionStatic: 0.90,
@@ -268,7 +268,7 @@ export const MATERIALS = {
   puffberry: {
     id: 'puffberry',
     label: '蒲公英泡泡果',
-    hp: 10,
+    hp: 7,
     density: 0.0018,
     friction: 0.45,
     frictionStatic: 0.55,
