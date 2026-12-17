@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>星果弹射团 · Critter Slingshot</title>
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <a id="hallHome" href="https://hitanorain.github.io/" title="回到游戏厅" aria-label="回到游戏厅">
@@ -41,28 +41,30 @@
         🔬 科学透视
       </button>
       <button id="btn-overview" class="pill-btn toggle-btn" title="切换全局视野 (Tab)">🔭 全局</button>
-      <button id="btn-hint" class="pill-btn icon-btn" title="关卡提示">💡</button>
+      <button id="btn-hint" class="pill-btn voice-hint-btn" title="语音播报本关玩法提示">🗣️ 听提示</button>
       <button id="btn-restart" class="pill-btn icon-btn" title="重开本关 (R)">🔄</button>
-      <button id="btn-mute" class="pill-btn icon-btn" title="开关声音 (M)">🔊</button>
+      <button id="btn-mute" class="pill-btn icon-btn" title="开关声音与语音 (M)">🔊</button>
     </div>
   </header>
 
-  <!-- Active Critter Ability Strip (bottom-left during play) -->
-  <div id="critter-bar" class="critter-bar hidden">
+  <!-- Active Critter Ability Strip (bottom-left during play; tap to hear ability voice tip!) -->
+  <div id="critter-bar" class="critter-bar hidden" role="button" tabindex="0" title="点一下听萌兽技能语音介绍">
     <canvas id="critter-badge" class="critter-avatar" width="104" height="104"></canvas>
     <div class="critter-meta">
       <div class="critter-title-row">
         <strong id="critter-name">栗子松鼠</strong>
         <span id="critter-tag" class="critter-tag">标准抛物线</span>
+        <span class="critter-voice-pill">🔊 听技能</span>
       </div>
       <div id="critter-ability-hint" class="critter-hint">向后拉动弹弓发射，飞行中点击触发技能</div>
     </div>
   </div>
 
-  <!-- Gentle floating hint toast -->
+  <!-- Gentle floating voice subtitle & hint toast -->
   <div id="hint-toast" class="hint-toast hidden">
-    <span class="hint-icon">💡</span>
+    <span class="hint-icon" id="hint-icon">🗣️</span>
     <span id="hint-text"></span>
+    <button id="hint-replay" class="hint-replay" title="再听一遍语音提示" aria-label="再听一遍">🔊</button>
     <button id="hint-close" class="hint-close" aria-label="关闭提示">✕</button>
   </div>
 
@@ -187,6 +189,6 @@
   </section>
 
   <script src="./vendor/matter/matter.min.js"></script>
-  <script type="module" src="./src/main.js?v=5"></script>
+  <script type="module" src="./src/main.js?v=6"></script>
 </body>
 </html>

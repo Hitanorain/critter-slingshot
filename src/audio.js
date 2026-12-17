@@ -8,6 +8,11 @@ export class SoundEngine {
     this.bgmStep = 0;
     this.chapterIndex = 0;
     this.lastStretchTick = 0;
+    this.bgmDucked = false;
+  }
+
+  setBgmDucking(flag) {
+    this.bgmDucked = Boolean(flag);
   }
 
   unlock() {
@@ -59,8 +64,9 @@ export class SoundEngine {
       const gain = this.ctx.createGain();
       osc.type = this.chapterIndex === 2 ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(freq, now);
+      const bgmPeak = this.bgmDucked ? 0.009 : 0.028;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.032, now + 0.02);
+      gain.gain.linearRampToValueAtTime(bgmPeak, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
       osc.connect(gain);
       gain.connect(this.ctx.destination);

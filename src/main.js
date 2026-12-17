@@ -3,7 +3,8 @@ import { LEVELS, getLevelById } from './levels.js?v=5';
 import { PhysicsWorld } from './physics.js?v=5';
 import { StorybookRenderer, drawScienceDiagram } from './renderer.js?v=5';
 import { FxManager } from './fx.js?v=5';
-import { SoundEngine } from './audio.js?v=5';
+import { SoundEngine } from './audio.js?v=6';
+import { VoiceNarrator } from './voice.js?v=6';
 
 const STORAGE_KEY = 'critter_slingshot_save_v1';
 
@@ -31,6 +32,18 @@ class CritterSlingshotGame {
     this.renderer = new StorybookRenderer(this.canvas);
     this.fx = new FxManager();
     this.sound = new SoundEngine();
+    this.voice = new VoiceNarrator({
+      onStateChange: (speaking) => {
+        this.sound.setBgmDucking(speaking);
+        if (this.el?.btnHint) {
+          this.el.btnHint.classList.toggle('speaking', speaking);
+        }
+      },
+      onSubtitle: (text, key) => {
+        this.lastVoiceKey = key;
+        this._showHintToast(text);
+      },
+    });
     this.progress = loadProgress();
     if (!this.progress.easyDefaultV2) {
       this.progress.easyMode = true;
@@ -45,6 +58,9 @@ class CritterSlingshotGame {
     this.level = LEVELS[0];
     this.score = 0;
     this.continueCount = 0;
+    this.lastOneSpoken = false;
+    this.initialEnemyCount = 0;
+    this.lastVoiceKey = null;
     this.queue = [];
     this.currentCritter = null;
     this.phase = 'menu'; // 'menu' | 'intro' | 'ready' | 'aiming' | 'flying' | 'settling' | 'won' | 'lost'
@@ -155,6 +171,7 @@ class CritterSlingshotGame {
       critterHint: document.getElementById('critter-ability-hint'),
       hintToast: document.getElementById('hint-toast'),
       hintText: document.getElementById('hint-text'),
+      hintReplay: document.getElementById('hint-replay'),
       hintClose: document.getElementById('hint-close'),
 
       screenTitle: document.getElementById('screen-title'),
@@ -193,6 +210,7 @@ class CritterSlingshotGame {
     // Title screen buttons
     document.getElementById('btn-play-now').addEventListener('click', () => {
       this.sound.unlock();
+      this.voice.unlock();
       this.sound.uiClick();
       const nextUnfinished = LEVELS.find((l) => !this.progress.stars[l.id]) || LEVELS[0];
       this.startLevel(nextUnfinished.id);
@@ -226,6 +244,7 @@ class CritterSlingshotGame {
     });
     this.el.btnHome.addEventListener('click', () => {
       this.sound.uiClick();
+      this.voice.stop();
       this._renderModalsData();
       this._openModal('screenLevels');
     });
@@ -264,11 +283,26 @@ class CritterSlingshotGame {
       else this._focusSlingshot();
     });
     this.el.btnHint.addEventListener('click', () => {
+      this.sound.unlock();
       this.sound.uiClick();
-      this._showHintToast(this.level.hint);
+      this.voice.say(`level_${this.level.id}`, { showSubtitle: true });
+    });
+    this.el.hintReplay.addEventListener('click', () => {
+      this.sound.unlock();
+      const key = this.lastVoiceKey || `level_${this.level.id}`;
+      this.voice.say(key, { showSubtitle: true });
     });
     this.el.hintClose.addEventListener('click', () => {
       this.el.hintToast.classList.add('hidden');
+      this.voice.stop();
+    });
+    this.el.critterBar.addEventListener('click', () => {
+      this.sound.unlock();
+      this.sound.uiClick();
+      const cid = this.currentCritter || this.physics.getLeadCritter()?.gameData?.critterId;
+      if (cid) {
+        this.voice.say(`critter_${cid}`, { showSubtitle: true });
+      }
     });
     this.el.btnRestart.addEventListener('click', () => {
       this.sound.uiClick();
@@ -276,8 +310,10 @@ class CritterSlingshotGame {
     });
     this.el.btnMute.addEventListener('click', () => {
       this.sound.unlock();
-      this.sound.setMuted(!this.sound.muted);
-      this.el.btnMute.textContent = this.sound.muted ? '🔇' : '🔊';
+      const nextMuted = !this.sound.muted;
+      this.sound.setMuted(nextMuted);
+      this.voice.setMuted(nextMuted);
+      this.el.btnMute.textContent = nextMuted ? '🔇' : '🔊';
     });
 
     // Victory buttons
@@ -385,6 +421,7 @@ class CritterSlingshotGame {
 
   goToTitle() {
     this.phase = 'menu';
+    this.voice.stop();
     this.aim.active = false;
     this.aim.trajectory = [];
     this.camDrag.active = false;
@@ -428,6 +465,7 @@ class CritterSlingshotGame {
         `;
         btn.addEventListener('click', () => {
           this.sound.unlock();
+          this.voice.unlock();
           this.sound.uiClick();
           this.startLevel(lv.id);
         });
@@ -516,6 +554,8 @@ class CritterSlingshotGame {
 
     this.score = 0;
     this.continueCount = 0;
+    this.lastOneSpoken = false;
+    this.initialEnemyCount = this.physics.getRemainingEnemyCount();
     this.queue = [...this.level.critters];
     this.currentCritter = this.queue.shift() || null;
     this.phase = 'intro';
@@ -545,10 +585,8 @@ class CritterSlingshotGame {
     this._updateHud();
     this._updateCritterBar();
 
-    // Auto-show gentle hint toast on Level 1 to welcome first-time players
-    if (levelId === 1) {
-      this._showHintToast(this.level.hint);
-    }
+    // Auto-play gentle kid-friendly voice guide & subtitle at the start of every level!
+    this.voice.say(`level_${this.level.id}`, { showSubtitle: true, delayMs: 260 });
   }
 
   _showHintToast(text) {
@@ -606,6 +644,7 @@ class CritterSlingshotGame {
   _onPointerDown(e) {
     if (this.phase === 'menu' || this.phase === 'won' || this.phase === 'lost') return;
     this.sound.unlock();
+    this.voice.unlock();
 
     // Skip intro pan immediately on touch/click
     if (this.phase === 'intro') {
@@ -793,6 +832,16 @@ class CritterSlingshotGame {
             this.camDrag.userPanned = false;
             this._focusSlingshot();
             this._updateCritterBar();
+
+            // Gentle voice cheer when down to the very last cloud imp!
+            if (
+              !this.lastOneSpoken &&
+              this.initialEnemyCount >= 2 &&
+              this.physics.getRemainingEnemyCount() === 1
+            ) {
+              this.lastOneSpoken = true;
+              this.voice.say('last_one', { showSubtitle: true, delayMs: 180 });
+            }
           } else {
             this._triggerRetry();
           }
@@ -838,6 +887,9 @@ class CritterSlingshotGame {
     this.el.btnVictoryNext.textContent = this.level.id < LEVELS.length ? '下一关 ➡️' : '🏆 从头重温';
     document.body.classList.remove('hall-hide');
     this.el.screenVictory.classList.remove('hidden');
+
+    const winKey = `win_${(this.level.id - 1) % 3}`;
+    this.voice.say(winKey, { showSubtitle: false, delayMs: 520 });
   }
 
   _pickReinforcements() {
@@ -886,6 +938,7 @@ class CritterSlingshotGame {
 
     this.sound.reinforce();
     this.fx.spawnReinforcements(WORLD.slingshotX, WORLD.slingshotY - 12, reinforcements.length);
+    this.voice.say('reinforce_go', { showSubtitle: true, delayMs: 420 });
   }
 
   _triggerRetry() {
@@ -900,6 +953,7 @@ class CritterSlingshotGame {
     this.el.btnRetryEasy.classList.toggle('hidden', this.easyMode);
     document.body.classList.remove('hall-hide');
     this.el.screenRetry.classList.remove('hidden');
+    this.voice.say('retry_encourage', { showSubtitle: false, delayMs: 360 });
   }
 
   _loop(now) {

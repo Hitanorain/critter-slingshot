@@ -165,6 +165,18 @@ body.hall-hide #hallHome {
   color: #5c3405;
 }
 
+.voice-hint-btn.speaking {
+  background: linear-gradient(135deg, #dffbe8, #a7f3c5);
+  border-color: #2f9e53;
+  color: #16592d;
+  animation: voicePulse 1.15s ease-in-out infinite;
+}
+
+@keyframes voicePulse {
+  0%, 100% { box-shadow: 0 4px 12px rgba(47, 158, 83, 0.22), 0 0 0 0 rgba(56, 189, 100, 0.42); }
+  50% { box-shadow: 0 4px 14px rgba(47, 158, 83, 0.34), 0 0 0 7px rgba(56, 189, 100, 0); }
+}
+
 .level-badge {
   background: var(--accent);
   color: #fff;
@@ -197,9 +209,30 @@ body.hall-hide #hallHome {
   padding: 9px 15px;
   box-shadow: 0 8px 22px rgba(45, 28, 12, 0.18);
   backdrop-filter: blur(8px);
-  max-width: 420px;
+  max-width: 440px;
   z-index: 20;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.critter-bar:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.critter-bar:active {
+  transform: scale(0.98);
+}
+
+.critter-voice-pill {
+  font-size: 11px;
+  font-weight: 800;
+  background: #fff0d6;
+  color: #b45309;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 119, 6, 0.25);
 }
 
 .critter-avatar {
@@ -248,6 +281,26 @@ body.hall-hide #hallHome {
   font-size: 14px;
   font-weight: 600;
   z-index: 25;
+}
+
+.hint-replay {
+  border: 1.5px solid #e6a82e;
+  background: #fff4cc;
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.hint-replay:hover {
+  background: #ffe899;
+  transform: scale(1.06);
 }
 
 .hint-close {
